@@ -1,0 +1,17 @@
+{
+  "name": "pear-room",
+  "version": "1.0.0",
+  "description": "Tiny P2P room module: joinRoom('name') gives you a room with events",
+  "main": "room.js",
+  "type": "commonjs",
+  "license": "MIT",
+  "dependencies": {
+    "b4a": "^1.6.0",
+    "hypercore-crypto": "^3.4.0",
+    "hyperswarm": "^4.7.0"
+  },
+  "devDependencies": {
+    "hyperdht": "^6.37.0"
+  }
+}
+
