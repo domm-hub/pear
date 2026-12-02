@@ -1,0 +1,15 @@
+// run: node test.js   (spins up a local test DHT, no internet needed)
+const createTestnet = require('hyperdht/testnet')
+const { joinRoom } = require('./room')
+;(async () => {
+  const testnet = await createTestnet(3)
+  const swarm = { bootstrap: testnet.bootstrap }
+  const a = joinRoom('test-room', { nick: 'alice', swarm })
+  const b = joinRoom('test-room', { nick: 'bob', swarm })
+  a.on('connect', p => console.log('a connect', p.id))
+  a.on('join', p => console.log('a sees join', p.nick))
+  b.on('join', p => { console.log('b sees join', p.nick); b.send({ hi: 'from bob' }) })
+  a.on('message', (d, p) => { console.log('a got', JSON.stringify(d), 'from', p.nick); b.leave() })
+  a.on('disconnect', async p => { console.log('a sees disconnect', p.nick); await a.leave(); await testnet.destroy(); console.log('OK'); process.exit(0) })
+  setTimeout(() => { console.log('TIMEOUT'); process.exit(1) }, 40000)
+})()
