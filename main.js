@@ -1,7 +1,14 @@
 // run: node test.js   (spins up a local test DHT, no internet needed)
 const createTestnet = require('hyperdht/testnet')
 const { joinRoom } = require('./room')
+messagelist = []
 const [,, name, nick] = process.argv
+
+function do_it(text){
+    messagelist.append(text)
+    console.log(text)
+}
+
 ;(async () => {
     const a = joinRoom(name, { nick });
     a.on("ready", 
@@ -17,13 +24,13 @@ const [,, name, nick] = process.argv
         (person) => console.log(person.id + " is trying to connect.")
     )
     a.on("message", 
-        (data, person) => console.log(person.nick + ": " + data.text)
+        (data, person) => do_it(person.nick + ": " + data.text)
     )
     a.on("error",
         (error) => console.log("Oh no! I tripped. The suspect: " + error.message)
     )
 
-    process.stdin.on('data', (b) => {if (!b.toString().trim()){return;} a.send({ text: b.toString().trim() })})
+    process.stdin.on('data', (b) => {if (!b.toString().trim()){return;} a.send({ text: b.toString().trim() }); messagelist.append(name + ": " + b.toString().trim())})
     process.on('SIGINT', async () => { await a.leave(); process.exit() })
 
 })()
