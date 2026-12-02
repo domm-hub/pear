@@ -3,7 +3,7 @@ const createTestnet = require('hyperdht/testnet')
 const { joinRoom } = require('./room')
 const [,, name, nick] = process.argv
 ;(async () => {
-    a = joinRoom(name, { nick });
+    const a = joinRoom(name, { nick });
     a.on("ready", 
         () => console.log("Joined room " + name + " as " + nick)
     )
@@ -14,7 +14,16 @@ const [,, name, nick] = process.argv
         (person) => console.log(person.nick + " has left the chat. Oh, he forgot his keys!")
     )
     a.on("connect", 
-        (person) => console.log(person.nick + " is trying to connect.")
+        (person) => console.log(person.id + " is trying to connect.")
     )
-    
+    a.on("message", 
+        (data, person) => console.log(person.nick + ": " + data.text)
+    )
+    a.on("error",
+        (error) => console.log("Oh no! I tripped. The suspect: " + error.message)
+    )
+
+    process.stdin.on('data', (b) => {if (!b.toString().trim()){return;} a.send({ text: b.toString().trim() })})
+    process.on('SIGINT', async () => { await a.leave(); process.exit() })
+
 })()
